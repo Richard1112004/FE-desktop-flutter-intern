@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:desktop/login_screen.dart';
 import 'package:flutter/material.dart';
 
@@ -14,7 +13,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(seconds: 5), () {
+    Timer(const Duration(seconds: 10), () {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => const LoginScreen()),
@@ -25,52 +24,65 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFF004BFE),
-      body: Padding(
-        padding: const EdgeInsets.all(50.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(
-                  'Richard Shop',
-                  style: TextStyle(
-                    fontSize: 200,
-                    fontFamily: 'Poppins',
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+      backgroundColor: const Color(0xFF004AAD),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(50.0),
+          child: Column(
+            children: [
+              // Header Row
+              Row(
+                children: [
+                  const Text(
+                    'Richard Shop',
+                    style: TextStyle(
+                      fontSize: 100,
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
                   ),
-                ),
-                SizedBox(width: 300),
-                Image(
-                  image: AssetImage('assets/logo.png'),
-                  width: 300,
-                  height: 300,
-                  fit: BoxFit.fill, // Or BoxFit.cover, BoxFit.contain
-                ),
-              ],
-            ),
-            SizedBox(height: 350),
-            Text(
-              'Buy Now, Pay Easy',
-              style: TextStyle(
-                fontSize: 100,
-                fontFamily: 'Poppins',
-                color: Colors.white,
+                  const SizedBox(width: 100),
+                  const Image(
+                    image: AssetImage('assets/logo.png'),
+                    width: 150,
+                    height: 150,
+                    fit: BoxFit.fill,
+                  ),
+                ],
               ),
-            ),
-            SizedBox(height: 30),
-            Text(
-              'Richard Shop is a platform that allows you to buy products and pay easy.',
-              style: TextStyle(
-                fontSize: 50,
-                fontFamily: 'Poppins',
-                color: Colors.white,
+              const SizedBox(height: 150),
+
+              // Main content with Expanded
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: const [
+                    Text(
+                      'Buy Now, Pay Easy',
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontFamily: 'Poppins',
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(height: 20),
+                    Text(
+                      'Richard Shop is a platform that allows you to buy '
+                      'products and pay easily with installment options.',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontFamily: 'Poppins',
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
