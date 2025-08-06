@@ -1,9 +1,14 @@
 import 'package:desktop/side_bar/side_bar.dart';
 import 'package:flutter/material.dart';
 
-class DashboardPage extends StatelessWidget {
+class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
 
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -16,7 +21,7 @@ class DashboardPage extends StatelessWidget {
               width: 250,
               color: Colors.white,
               padding: const EdgeInsets.all(20),
-              child: const SideBar(),
+              child: const SideBar(selectedIndex: 0),
             ),
             // Main Content
             Expanded(
