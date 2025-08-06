@@ -12,7 +12,7 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor: const Color.fromARGB(255, 253, 252, 252),
       body: SafeArea(
         child: Row(
           children: [
@@ -25,7 +25,7 @@ class _DashboardPageState extends State<DashboardPage> {
             ),
             // Main Content
             Expanded(
-              child: SingleChildScrollView(
+              child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,11 +172,7 @@ class _RecentOrdersCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final orders = [
-      {
-        "id": "#1",
-        "customer": "Phuc Hung",
-        "status": "Completed",
-      },
+      {"id": "#1", "customer": "Phuc Hung", "status": "Completed"},
     ];
 
     return Card(
@@ -194,15 +190,9 @@ class _RecentOrdersCard extends StatelessWidget {
             const SizedBox(height: 10),
             DataTable(
               columns: const [
-                DataColumn(
-                  label: Text("ID"),
-                ),
-                DataColumn(
-                  label: Text("CUSTOMER"),
-                ),
-                DataColumn(
-                  label: Text("STATUS"),
-                ),
+                DataColumn(label: Text("ID")),
+                DataColumn(label: Text("CUSTOMER")),
+                DataColumn(label: Text("STATUS")),
               ],
               rows: orders.map((order) {
                 return DataRow(
@@ -223,7 +213,7 @@ class _RecentOrdersCard extends StatelessWidget {
                               : Colors.orange,
                         ),
                       ),
-                    )
+                    ),
                   ],
                 );
               }).toList(),

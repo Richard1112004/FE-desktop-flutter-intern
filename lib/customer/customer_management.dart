@@ -1,3 +1,4 @@
+import 'package:desktop/customer/customer_detail.dart';
 import 'package:desktop/side_bar/side_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -73,19 +74,20 @@ class _CustomerManagementState extends State<CustomerManagement> {
                         ),
                         child: ListView.separated(
                           itemCount: customers.length,
-                          separatorBuilder: (_, __) =>
-                              const Divider(height: 1),
+                          separatorBuilder: (_, __) => const Divider(height: 1),
                           itemBuilder: (context, index) {
                             final customer = customers[index];
                             return ListTile(
                               leading: const CircleAvatar(
                                 backgroundColor: Colors.cyan,
-                                child: Icon(Icons.person,
-                                    color: Colors.white),
+                                child: Icon(Icons.person, color: Colors.white),
                               ),
-                              title: Text(customer["name"]!,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.bold)),
+                              title: Text(
+                                customer["name"]!,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                               subtitle: Text(customer["email"]!),
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -100,6 +102,15 @@ class _CustomerManagementState extends State<CustomerManagement> {
                                   ),
                                 ],
                               ),
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        const CustomerDetail(),
+                                  ),
+                                );
+                              },
                             );
                           },
                         ),
@@ -119,8 +130,12 @@ class _CustomerManagementState extends State<CustomerManagement> {
                             DropdownButton<int>(
                               value: 10,
                               items: [10, 20, 50]
-                                  .map((e) => DropdownMenuItem(
-                                      value: e, child: Text("$e")))
+                                  .map(
+                                    (e) => DropdownMenuItem(
+                                      value: e,
+                                      child: Text("$e"),
+                                    ),
+                                  )
                                   .toList(),
                               onChanged: (value) {},
                             ),
@@ -130,8 +145,9 @@ class _CustomerManagementState extends State<CustomerManagement> {
                         Row(
                           children: List.generate(5, (index) {
                             return Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 2,
+                              ),
                               child: TextButton(
                                 onPressed: () {},
                                 style: TextButton.styleFrom(

@@ -1,6 +1,8 @@
 import 'package:desktop/customer/customer_management.dart';
 import 'package:desktop/dash_board.dart';
 import 'package:desktop/order_management/order_management.dart';
+import 'package:desktop/product/add_product.dart';
+import 'package:desktop/product/product_management.dart';
 import 'package:flutter/material.dart';
 
 class SideBar extends StatefulWidget {
@@ -64,8 +66,8 @@ class _SideBarState extends State<SideBar> {
           ),
           _menuItem(Icons.people, "Customers", 2, CustomerManagement(), context),
           const Text("Products", style: TextStyle(fontWeight: FontWeight.bold)),
-          _menuItem(Icons.add_circle_outline, "Add Products", 3, null, context),
-          _menuItem(Icons.list_alt, "Product List", 4, null, context),
+          _menuItem(Icons.add_circle_outline, "Add Products", 3, AddProduct(), context),
+          _menuItem(Icons.list_alt, "Product List", 4, ProductManagement(), context),
         ],
       ),
     );
