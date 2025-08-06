@@ -1,3 +1,4 @@
+import 'package:desktop/customer/customer_management.dart';
 import 'package:desktop/dash_board.dart';
 import 'package:desktop/order_management/order_management.dart';
 import 'package:flutter/material.dart';
@@ -61,7 +62,7 @@ class _SideBarState extends State<SideBar> {
             OrderManagement(),
             context,
           ),
-          _menuItem(Icons.people, "Customers", 2, null, context),
+          _menuItem(Icons.people, "Customers", 2, CustomerManagement(), context),
           const Text("Products", style: TextStyle(fontWeight: FontWeight.bold)),
           _menuItem(Icons.add_circle_outline, "Add Products", 3, null, context),
           _menuItem(Icons.list_alt, "Product List", 4, null, context),
