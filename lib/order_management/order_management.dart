@@ -1,3 +1,4 @@
+import 'package:desktop/order_management/order_detail.dart';
 import 'package:desktop/side_bar/side_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -29,7 +30,7 @@ class _OrderManagementState extends State<OrderManagement>
     super.initState();
   }
 
-  Widget buildTable() {
+  Widget buildTable(BuildContext context) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(
@@ -51,7 +52,12 @@ class _OrderManagementState extends State<OrderManagement>
         rows: orders.map((order) {
           return DataRow(
             cells: [
-              DataCell(Text(order["id"]!, style: const TextStyle(fontWeight: FontWeight.w500))),
+              DataCell(Text(order["id"]!, style: const TextStyle(fontWeight: FontWeight.w500)),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const OrderDetail(),
+                ),
+              ),),
               DataCell(Text(order["created"]!, style: const TextStyle(fontWeight: FontWeight.w500))),
               DataCell(Text(order["customer"]!, style: const TextStyle(fontWeight: FontWeight.w500))),
               DataCell(Text(order["total"]!, style: const TextStyle(fontWeight: FontWeight.w500))),
@@ -202,7 +208,7 @@ class _OrderManagementState extends State<OrderManagement>
                     const SizedBox(height: 20),
 
                     // DataTable
-                    buildTable(),
+                    buildTable(context),
                     const SizedBox(height: 20),
 
                     // Pagination
