@@ -1,5 +1,6 @@
 import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:desktop/customize_screen.dart';
+import 'package:desktop/dash_board.dart';
 import 'package:flutter/material.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -101,7 +102,13 @@ class LoginScreen extends StatelessWidget {
                               width: double.infinity,
                               height: 50,
                               child: ElevatedButton.icon(
-                                onPressed: () {},
+                                onPressed: () {
+                                  // Navigate to the Customize Screen
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(builder: (context) => const DashboardPage()),
+                                  );
+                                },
                                 icon: const Icon(Icons.arrow_forward),
                                 label: const Text("Proceed to my Account",
                                 style: TextStyle(
