@@ -1,3 +1,4 @@
+import 'package:desktop/side_bar/side_bar.dart';
 import 'package:flutter/material.dart';
 
 class DashboardPage extends StatelessWidget {
@@ -15,23 +16,7 @@ class DashboardPage extends StatelessWidget {
               width: 250,
               color: Colors.white,
               padding: const EdgeInsets.all(20),
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Image.asset('assets/logo.png', width: 200),
-                    _menuItem(Icons.dashboard_customize, "Dashboard", true),
-                    _menuItem(Icons.shopping_cart, "Order Management", false),
-                    _menuItem(Icons.people, "Customers", false),
-                    const Text(
-                      "Products",
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    _menuItem(Icons.add_circle_outline, "Add Products", false),
-                    _menuItem(Icons.list_alt, "Product List", false),
-                  ],
-                ),
-              ),
+              child: const SideBar(),
             ),
             // Main Content
             Expanded(
@@ -83,21 +68,6 @@ class DashboardPage extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _menuItem(IconData icon, String title, bool selected) {
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        color: selected ? Colors.grey[200] : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: ListTile(
-        leading: Icon(icon, color: Colors.black87),
-        title: Text(title),
-        onTap: () {},
       ),
     );
   }
@@ -200,8 +170,7 @@ class _RecentOrdersCard extends StatelessWidget {
       {
         "id": "#1",
         "customer": "Phuc Hung",
-        "status": "Shipped",
-        "total": "\$999.29",
+        "status": "Completed",
       },
     ];
 
@@ -220,18 +189,23 @@ class _RecentOrdersCard extends StatelessWidget {
             const SizedBox(height: 10),
             DataTable(
               columns: const [
-                DataColumn(label: Text("ID")),
-                DataColumn(label: Text("CUSTOMER")),
-                DataColumn(label: Text("STATUS")),
-                DataColumn(label: Text("TOTAL")),
+                DataColumn(
+                  label: Text("ID"),
+                ),
+                DataColumn(
+                  label: Text("CUSTOMER"),
+                ),
+                DataColumn(
+                  label: Text("STATUS"),
+                ),
               ],
               rows: orders.map((order) {
                 return DataRow(
                   cells: [
                     DataCell(Text(order["id"]!)),
                     DataCell(
-                      SizedBox(
-                        width: 50, // Chiều rộng mong muốn
+                      FittedBox(
+                        fit: BoxFit.contain,
                         child: Text(order["customer"]!),
                       ),
                     ),
@@ -244,8 +218,7 @@ class _RecentOrdersCard extends StatelessWidget {
                               : Colors.orange,
                         ),
                       ),
-                    ),
-                    DataCell(Text(order["total"]!)),
+                    )
                   ],
                 );
               }).toList(),
