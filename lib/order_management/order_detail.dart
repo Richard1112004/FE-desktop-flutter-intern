@@ -82,13 +82,6 @@ class OrderDetail extends StatelessWidget {
                                     ],
                                   ),
                                   const SizedBox(height: 10),
-                                  const Row(
-                                    children: [
-                                      Icon(Icons.calendar_today, size: 18),
-                                      SizedBox(width: 8),
-                                      Text("Added 12 Dec 2022"),
-                                    ],
-                                  ),
                                 ],
                               ),
                             ),
@@ -216,6 +209,51 @@ class OrderDetail extends StatelessWidget {
                               ],
                             ),
                             const Divider(),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Row(
+                                children: const [
+                                  SizedBox(width: 48), // icon space
+                                  SizedBox(width: 16),
+                                  Expanded(
+                                    child: Text(
+                                      "Product",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: 100,
+                                    child: Text(
+                                      "SKU",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: 100,
+                                    child: Text(
+                                      "Price",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: 100,
+                                    child: Text(
+                                      "Total",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Divider(),
                             buildOrderRow(
                               "Smartwatch E2",
                               "302011",
@@ -236,7 +274,6 @@ class OrderDetail extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  Text("Shipping Rate: \$5.00"),
                                   SizedBox(height: 4),
                                   Text(
                                     "Grand Total: \$805.00",

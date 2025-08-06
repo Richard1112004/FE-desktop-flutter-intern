@@ -73,18 +73,6 @@ class _ProductManagementState extends State<ProductManagement> {
         "Published",
         "Published",
       ][index],
-      "added": [
-        "29 Dec 2022",
-        "24 Dec 2022",
-        "12 Dec 2022",
-        "21 Oct 2022",
-        "21 Oct 2022",
-        "21 Oct 2022",
-        "19 Sep 2022",
-        "19 Sep 2022",
-        "19 Sep 2022",
-        "10 Aug 2022",
-      ][index],
     };
   });
 
@@ -179,6 +167,26 @@ class _ProductManagementState extends State<ProductManagement> {
                     ),
                     const SizedBox(height: 20),
 
+                    // Table Header
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      color: Colors.grey.shade100,
+                      child: Row(
+                        children: const [
+                          SizedBox(width: 40, child: Text("Select")),
+                          Expanded(flex: 2, child: Text("Product")),
+                          Expanded(child: Text("SKU")),
+                          Expanded(child: Text("Stock")),
+                          Expanded(child: Text("Price")),
+                          Expanded(child: Text("Status")),
+                          SizedBox(width: 80, child: Text("Action")),
+                        ],
+                      ),
+                    ),
+
                     // Table
                     Expanded(
                       child: Container(
@@ -232,8 +240,7 @@ class _ProductManagementState extends State<ProductManagement> {
                                   ),
                                   Expanded(
                                     child: Container(
-                                      alignment: Alignment
-                                          .center, // 🔑 Căn giữa nội dung
+                                      alignment: Alignment.center,
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 8,
                                         vertical: 4,
@@ -252,31 +259,34 @@ class _ProductManagementState extends State<ProductManagement> {
                                           ),
                                           fontWeight: FontWeight.bold,
                                         ),
-                                        textAlign: TextAlign
-                                            .center, // 🔑 Text nằm giữa
+                                        textAlign: TextAlign.center,
                                       ),
                                     ),
                                   ),
-                                  Expanded(child: Text(product["added"])),
-                                  Row(
-                                    children: [
-                                      IconButton(
-                                        icon: const Icon(Icons.edit_outlined),
-                                        onPressed: () {
-                                          Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (context) =>
-                                                  const ProductDetail(),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(Icons.delete_outline),
-                                        onPressed: () {},
-                                      ),
-                                    ],
+                                  SizedBox(
+                                    width: 80,
+                                    child: Row(
+                                      children: [
+                                        IconButton(
+                                          icon: const Icon(Icons.edit_outlined),
+                                          onPressed: () {
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (context) =>
+                                                    const ProductDetail(),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                          ),
+                                          onPressed: () {},
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),

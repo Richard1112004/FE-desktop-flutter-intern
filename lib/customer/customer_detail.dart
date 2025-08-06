@@ -146,14 +146,6 @@ class _CustomerDetailState extends State<CustomerDetail>
                                     ),
                                   ),
                                   SizedBox(height: 8),
-                                  Text("Member Since"),
-                                  SizedBox(height: 4),
-                                  Text(
-                                    "1 Jan, 1985",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
                                 ],
                               ),
                             ),
