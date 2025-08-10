@@ -1,8 +1,11 @@
 import 'package:desktop/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:bitsdojo_window/bitsdojo_window.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: ".env");
   runApp(const MyApp());
   doWhenWindowReady(() {
     const initialSize = Size(1024, 600);
@@ -20,8 +23,10 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
-      theme: ThemeData(scaffoldBackgroundColor: Colors.white,
-      fontFamily: 'Poppins',),
+      theme: ThemeData(
+        scaffoldBackgroundColor: Colors.white,
+        fontFamily: 'Poppins',
+      ),
       home: const SplashScreen(),
       debugShowCheckedModeBanner: false,
     );

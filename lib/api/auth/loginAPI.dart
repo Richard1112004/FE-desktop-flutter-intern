@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class LoginAPI {
-  static const String baseUrl = 'https://eed0dc378a15.ngrok-free.app/api/v1';
+  static String get baseUrl =>
+      dotenv.env['BASE_URL'] ?? 'localhost:8080/app/api/v1';
   static const String loginEndpoint = '/auth/admin/login';
 
   // Key for storing token in SharedPreferences
