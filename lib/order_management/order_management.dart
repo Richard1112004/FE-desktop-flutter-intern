@@ -237,7 +237,7 @@ class _OrderManagementState extends State<OrderManagement>
                   style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => const OrderDetail()),
+                  MaterialPageRoute(builder: (context) => OrderDetail(orderId: order.orderId)),
                 ),
               ),
               DataCell(

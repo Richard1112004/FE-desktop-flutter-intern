@@ -161,6 +161,11 @@ class _CustomerDetailState extends State<CustomerDetail>
                         children: [
                           Row(
                             children: [
+                              IconButton(
+                                onPressed: () => Navigator.of(context).pop(),
+                                icon: const Icon(Icons.arrow_back),
+                                tooltip: 'Back',
+                              ),
                               const Text(
                                 "Customer Detail",
                                 style: TextStyle(

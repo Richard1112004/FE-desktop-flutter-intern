@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginAPI {
-  static const String baseUrl = 'https://0c03d0cc7562.ngrok-free.app/api/v1';
+  static const String baseUrl = 'https://eed0dc378a15.ngrok-free.app/api/v1';
   static const String loginEndpoint = '/auth/admin/login';
 
   // Key for storing token in SharedPreferences

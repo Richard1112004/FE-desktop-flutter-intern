@@ -3,10 +3,11 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:desktop/model/order/recent_order.dart';
 import 'package:desktop/model/order/order_info.dart';
+import 'package:desktop/model/order/customer_by_order_id.dart';
 
 class OrderManagement {
   static const String baseUrl =
-      'https://0c03d0cc7562.ngrok-free.app/api/v1/orders';
+      'https://eed0dc378a15.ngrok-free.app/api/v1/orders';
 
   // Get order summary
   static Future<Map<String, dynamic>> getOrderSummary() async {
@@ -124,6 +125,32 @@ class OrderManagement {
       }
     } catch (e) {
       throw Exception('Error updating order status: $e');
+    }
+  }
+
+  // Get order details by order ID
+  static Future<CustomerByOrderId> getOrderDetails(int orderId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final String? savedToken = prefs.getString('auth_token');
+      final response = await http.get(
+        Uri.parse('$baseUrl/order-details/$orderId'),
+        headers: {'accept': '*/*', 'Authorization': 'Bearer $savedToken'},
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseData = json.decode(response.body);
+
+        if (responseData['status'] == 200 && responseData['data'] != null) {
+          return CustomerByOrderId.fromJson(responseData['data']);
+        } else {
+          throw Exception('API returned error: ${responseData['message']}');
+        }
+      } else {
+        throw Exception('Failed to get order details: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Error getting order details: $e');
     }
   }
 

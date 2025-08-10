@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../model/user/user_info.dart';
 
 class CustomerManagement {
-  static const String baseUrl = 'https://0c03d0cc7562.ngrok-free.app/api/v1';
+  static const String baseUrl = 'https://eed0dc378a15.ngrok-free.app/api/v1';
   static const String usersEndpoint = '/user/all';
   static const String userByIdEndpoint = '/user';
   static const String ordersEndpoint = '/orders/all';
