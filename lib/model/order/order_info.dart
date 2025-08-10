@@ -15,13 +15,13 @@ class OrderInfo {
 
   factory OrderInfo.fromJson(Map<String, dynamic> json) {
     return OrderInfo(
-      orderId: json['orderId'] ?? 0,
+      orderId: json['id'] ?? 0, // API returns 'id', not 'orderId'
       createdAt: DateTime.parse(
         json['createdAt'] ?? DateTime.now().toIso8601String(),
       ),
       total: (json['total'] ?? 0).toDouble(),
       status: json['status'] ?? '',
-      email: json['email'] ?? '',
+      email: json['user']?['email'] ?? '', // Email is nested in user object
     );
   }
 
@@ -65,6 +65,18 @@ class OrderInfo {
   }
 
   String get customerName => email.split('@')[0];
+
+  bool get isPending {
+    return status.toUpperCase() == 'PENDING';
+  }
+
+  bool get isShipped {
+    return status.toUpperCase() == 'SHIPPED';
+  }
+
+  bool get isCancelled {
+    return status.toUpperCase() == 'CANCELLED';
+  }
 
   // Static method to create mock data for testing
   static List<OrderInfo> getMockOrders() {

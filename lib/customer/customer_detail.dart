@@ -1,8 +1,14 @@
 import 'package:desktop/side_bar/side_bar.dart';
+import 'package:desktop/api/customer/customer_management.dart';
+import 'package:desktop/model/user/user_full_info.dart';
+import 'package:desktop/model/order/order_info.dart';
+import 'package:desktop/model/products/product.dart';
 import 'package:flutter/material.dart';
 
 class CustomerDetail extends StatefulWidget {
-  const CustomerDetail({super.key});
+  final int? userId;
+
+  const CustomerDetail({super.key, this.userId});
 
   @override
   State<CustomerDetail> createState() => _CustomerDetailState();
@@ -11,59 +17,99 @@ class CustomerDetail extends StatefulWidget {
 class _CustomerDetailState extends State<CustomerDetail>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  late CustomerManagement customerApi;
 
-  final List<Map<String, dynamic>> orders = [
-    {
-      "id": "#6548",
-      "created": "2 min ago",
-      "total": "\$654",
-      "status": "Completed",
-      "items": [
-        {
-          "sku": "#6548",
-          "name": "Apple iPhone 13",
-          "price": 999.29,
-          "total": 949.32,
-        },
-        {
-          "sku": "#6548",
-          "name": "Apple iPhone 13",
-          "price": 999.29,
-          "total": 949.32,
-        },
-      ],
-    },
-    {
-      "id": "#6549",
-      "created": "3 min ago",
-      "total": "\$799",
-      "status": "Pending",
-      "items": [
-        {
-          "sku": "#6549",
-          "name": "Apple Watch",
-          "price": 299.29,
-          "total": 299.29,
-        },
-        {"sku": "#6549", "name": "iPad Mini", "price": 499.29, "total": 499.29},
-      ],
-    },
-  ];
+  UserFullInfo? userInfo;
+  List<OrderInfo> orders = [];
+  Map<int, List<Product>> orderProducts = {};
+  bool isLoading = true;
+  String errorMessage = '';
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
+    customerApi = CustomerManagement();
+    _loadUserData();
+  }
+
+  Future<void> _loadUserData() async {
+    // Use default user ID 1 if none provided for testing
+    final userId = widget.userId ?? 1;
+    print('Loading data for user ID: $userId');
+
+    try {
+      setState(() {
+        isLoading = true;
+        errorMessage = '';
+      });
+
+      print('Starting to load user data...');
+
+      // Load user details
+      print('Loading user details...');
+      final user = await customerApi.getUserByIdFromAPI(userId);
+      print('User loaded: $user');
+
+      // Load user orders
+      print('Loading user orders...');
+      final userOrders = await customerApi.getUserOrders(userId);
+      print('Orders loaded: ${userOrders.length}');
+
+      // Load products for each order
+      print('Loading products for orders...');
+      Map<int, List<Product>> productsMap = {};
+      for (final order in userOrders) {
+        try {
+          print('Loading products for order: ${order.orderId}');
+          final products = await customerApi.getOrderProducts(order.orderId);
+          productsMap[order.orderId] = products;
+          print(
+            'Products loaded for order ${order.orderId}: ${products.length}',
+          );
+        } catch (e) {
+          print('Error loading products for order ${order.orderId}: $e');
+          productsMap[order.orderId] = [];
+        }
+      }
+
+      print('All data loaded successfully');
+      setState(() {
+        userInfo = user;
+        orders = userOrders;
+        orderProducts = productsMap;
+        isLoading = false;
+      });
+    } catch (e) {
+      print('Error in _loadUserData: $e');
+      setState(() {
+        errorMessage = e.toString();
+        isLoading = false;
+      });
+    }
   }
 
   Color getStatusColor(String status) {
-    switch (status) {
-      case "Completed":
+    switch (status.toUpperCase()) {
+      case "SHIPPED":
         return Colors.green;
-      case "Canceled":
+      case "CANCELLED":
         return Colors.red;
       default:
         return Colors.orange;
+    }
+  }
+
+  List<OrderInfo> getFilteredOrders(int tabIndex) {
+    switch (tabIndex) {
+      case 1: // Pending
+        return orders.where((order) => order.isPending).toList();
+      case 2: // Completed/Shipped
+        return orders.where((order) => order.isShipped).toList();
+      case 3: // Canceled
+        return orders.where((order) => order.isCancelled).toList();
+      default: // All
+        return orders;
     }
   }
 
@@ -84,317 +130,383 @@ class _CustomerDetailState extends State<CustomerDetail>
 
             // Main Content
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      "Customer Detail",
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Top Card
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Row(
-                          children: [
-                            const CircleAvatar(
-                              radius: 40,
-                              backgroundColor: Colors.purple,
-                              child: Icon(
-                                Icons.person,
-                                color: Colors.white,
-                                size: 40,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: const [
-                                  Text(
-                                    "Robert Fox",
-                                    style: TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  SizedBox(height: 4),
-                                  Text(
-                                    "robert@gmail.com",
-                                    style: TextStyle(color: Colors.grey),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: const [
-                                  Text("Contact Number"),
-                                  SizedBox(height: 4),
-                                  Text(
-                                    "(201) 555-0124",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  SizedBox(height: 8),
-                                ],
-                              ),
-                            ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: const [
-                                  Text("Shipping Address"),
-                                  SizedBox(height: 4),
-                                  Text(
-                                    "3517 W. Gray St. Utica, Pennsylvania 57867",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  SizedBox(height: 8),
-                                  Text("Total Order: 150"),
-                                  Text("Completed: 140"),
-                                  Text("Canceled: 10"),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Tabs
-                    TabBar(
-                      controller: _tabController,
-                      labelColor: Colors.blue,
-                      unselectedLabelColor: Colors.black,
-                      tabs: const [
-                        Tab(text: "All Orders"),
-                        Tab(text: "Pending"),
-                        Tab(text: "Completed"),
-                        Tab(text: "Canceled"),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Search and Filter
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            decoration: InputDecoration(
-                              filled: true,
-                              fillColor: Colors.white,
-                              hintText: "Search by order id",
-                              prefixIcon: const Icon(Icons.search),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              isDense: true,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        ElevatedButton.icon(
-                          onPressed: () {},
-                          icon: const Icon(Icons.filter_alt_outlined),
-                          label: const Text("Filter by date range"),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.grey.shade200,
-                            foregroundColor: Colors.black,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Orders with expandable product list
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+              child: isLoading
+                  ? const Center(
+                      child: CircularProgressIndicator(color: Colors.blue),
+                    )
+                  : errorMessage.isNotEmpty
+                  ? Center(
                       child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          // Header
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
-                            ),
-                            child: Row(
-                              children: const [
-                                Expanded(
-                                  child: Text(
-                                    "ORDER ID",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    "CREATED",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    "TOTAL",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    "STATUS",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 40),
-                              ],
-                            ),
+                          const Icon(Icons.error, size: 48, color: Colors.red),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Error: $errorMessage',
+                            style: const TextStyle(color: Colors.red),
+                            textAlign: TextAlign.center,
                           ),
-                          const Divider(height: 1),
-                          ...orders.map((order) {
-                            return ExpansionTile(
-                              tilePadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
+                          const SizedBox(height: 16),
+                          ElevatedButton(
+                            onPressed: _loadUserData,
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    )
+                  : SingleChildScrollView(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Text(
+                                "Customer Detail",
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                              childrenPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 8,
+                              const Spacer(),
+                              IconButton(
+                                onPressed: _loadUserData,
+                                icon: const Icon(Icons.refresh),
+                                tooltip: 'Refresh',
                               ),
-                              title: Row(
-                                children: [
-                                  Expanded(child: Text(order["id"])),
-                                  Expanded(child: Text(order["created"])),
-                                  Expanded(child: Text(order["total"])),
-                                  Expanded(
-                                    child: Text(
-                                      order["status"],
-                                      style: TextStyle(
-                                        color: getStatusColor(order["status"]),
-                                        fontWeight: FontWeight.bold,
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+
+                          // Top Card
+                          if (userInfo != null)
+                            Card(
+                              child: Padding(
+                                padding: const EdgeInsets.all(20),
+                                child: Row(
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 40,
+                                      backgroundColor: Colors.cyan,
+                                      child: Text(
+                                        userInfo!.displayName.isNotEmpty
+                                            ? userInfo!.displayName[0]
+                                                  .toUpperCase()
+                                            : 'U',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  const Icon(Icons.arrow_drop_down),
-                                ],
-                              ),
-                              children: [
-                                Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.grey.shade50,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 8,
-                                        ),
-                                        child: Row(
-                                          children: const [
-                                            Expanded(
-                                              child: Text(
-                                                "SKU",
-                                                style: TextStyle(
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
+                                    const SizedBox(width: 16),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            userInfo!.displayName,
+                                            style: const TextStyle(
+                                              fontSize: 20,
+                                              fontWeight: FontWeight.bold,
                                             ),
-                                            Expanded(
-                                              child: Text(
-                                                "NAME",
-                                                style: TextStyle(
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-                                            Expanded(
-                                              child: Text(
-                                                "PRICE",
-                                                style: TextStyle(
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-                                            Expanded(
-                                              child: Text(
-                                                "TOTAL",
-                                                style: TextStyle(
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const Divider(),
-                                      ...List.generate(order["items"].length, (
-                                        index,
-                                      ) {
-                                        final item = order["items"][index];
-                                        return Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 8,
                                           ),
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Text(item["sku"]),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            userInfo!.email,
+                                            style: const TextStyle(
+                                              color: Colors.grey,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          const Text("Contact Number"),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            userInfo!.formattedPhone,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          const Text("Address"),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            userInfo!.fullAddress,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            "Total Orders: ${orders.length}",
+                                          ),
+                                          Text(
+                                            "Shipped: ${orders.where((o) => o.isShipped).length}",
+                                          ),
+                                          Text(
+                                            "Cancelled: ${orders.where((o) => o.isCancelled).length}",
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          const SizedBox(height: 20),
+
+                          // Tabs
+                          TabBar(
+                            controller: _tabController,
+                            labelColor: Colors.blue,
+                            unselectedLabelColor: Colors.black,
+                            tabs: const [
+                              Tab(text: "All Orders"),
+                              Tab(text: "Pending"),
+                              Tab(text: "Shipped"),
+                              Tab(text: "Cancelled"),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+
+                          // Orders with expandable product list
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            height: 600,
+                            child: TabBarView(
+                              controller: _tabController,
+                              children: List.generate(4, (tabIndex) {
+                                final filteredOrders = getFilteredOrders(
+                                  tabIndex,
+                                );
+
+                                if (filteredOrders.isEmpty) {
+                                  return const Center(
+                                    child: Text('No orders found'),
+                                  );
+                                }
+
+                                return Column(
+                                  children: [
+                                    // Header
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 12,
+                                      ),
+                                      child: Row(
+                                        children: const [
+                                          Expanded(
+                                            child: Text(
+                                              "ORDER ID",
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
                                               ),
-                                              Expanded(
-                                                child: Text(
-                                                  item["name"],
-                                                  style: const TextStyle(
-                                                    fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          Expanded(
+                                            child: Text(
+                                              "CREATED",
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            child: Text(
+                                              "TOTAL",
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            child: Text(
+                                              "STATUS",
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                          SizedBox(width: 40),
+                                        ],
+                                      ),
+                                    ),
+                                    const Divider(height: 1),
+                                    Expanded(
+                                      child: ListView.builder(
+                                        itemCount: filteredOrders.length,
+                                        itemBuilder: (context, index) {
+                                          final order = filteredOrders[index];
+                                          final products =
+                                              orderProducts[order.orderId] ??
+                                              [];
+
+                                          return ExpansionTile(
+                                            tilePadding:
+                                                const EdgeInsets.symmetric(
+                                                  horizontal: 16,
+                                                ),
+                                            childrenPadding:
+                                                const EdgeInsets.symmetric(
+                                                  horizontal: 16,
+                                                  vertical: 8,
+                                                ),
+                                            title: Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Text(
+                                                    '#${order.orderId}',
                                                   ),
                                                 ),
-                                              ),
-                                              Expanded(
-                                                child: Text(
-                                                  "\$${item["price"]}",
+                                                Expanded(
+                                                  child: Text(
+                                                    order.formattedDate,
+                                                  ),
                                                 ),
-                                              ),
-                                              Expanded(
-                                                child: Text(
-                                                  "\$${item["total"]}",
+                                                Expanded(
+                                                  child: Text(
+                                                    order.formattedTotal,
+                                                  ),
+                                                ),
+                                                Expanded(
+                                                  child: Text(
+                                                    order.status,
+                                                    style: TextStyle(
+                                                      color: getStatusColor(
+                                                        order.status,
+                                                      ),
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            children: [
+                                              Container(
+                                                decoration: BoxDecoration(
+                                                  color: const Color.fromARGB(255, 253, 252, 252),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                ),
+                                                child: Column(
+                                                  children: [
+                                                    Padding(
+                                                      padding:
+                                                          const EdgeInsets.symmetric(
+                                                            vertical: 8,
+                                                          ),
+                                                      child: Row(
+                                                        children: const [
+                                                          Expanded(
+                                                            child: Text(
+                                                              "NAME",
+                                                              style: TextStyle(
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          Expanded(
+                                                            child: Text(
+                                                              "DESCRIPTION",
+                                                              style: TextStyle(
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          Expanded(
+                                                            child: Text(
+                                                              "PRICE",
+                                                              style: TextStyle(
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                    const Divider(),
+                                                    ...products.map((product) {
+                                                      return Padding(
+                                                        padding:
+                                                            const EdgeInsets.symmetric(
+                                                              vertical: 8,
+                                                            ),
+                                                        child: Row(
+                                                          children: [
+                                                            Expanded(
+                                                              child: Text(
+                                                                product.name,
+                                                                style: const TextStyle(
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .bold,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                            Expanded(
+                                                              child: Text(
+                                                                product
+                                                                    .shortDescription,
+                                                                style:
+                                                                    const TextStyle(
+                                                                      fontSize:
+                                                                          12,
+                                                                    ),
+                                                              ),
+                                                            ),
+                                                            Expanded(
+                                                              child: Text(
+                                                                product
+                                                                    .formattedPrice,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      );
+                                                    }).toList(),
+                                                  ],
                                                 ),
                                               ),
                                             ],
-                                          ),
-                                        );
-                                      }),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            );
-                          }).toList(),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }),
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                  ],
-                ),
-              ),
             ),
           ],
         ),

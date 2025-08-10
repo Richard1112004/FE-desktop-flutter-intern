@@ -203,7 +203,7 @@ class _CustomerManagementState extends State<CustomerManagement> {
                                         context,
                                         MaterialPageRoute(
                                           builder: (context) =>
-                                              const CustomerDetail(),
+                                              CustomerDetail(userId: customer.id),
                                         ),
                                       );
                                     },
