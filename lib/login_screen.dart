@@ -1,10 +1,101 @@
-import 'package:bitsdojo_window/bitsdojo_window.dart';
-import 'package:desktop/customize_screen.dart';
 import 'package:desktop/dash_board.dart';
+import 'package:desktop/api/auth/loginAPI.dart';
+import 'package:desktop/api/auth/token_manager.dart';
 import 'package:flutter/material.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  bool _isPasswordVisible = false;
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkIfLoggedIn();
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  /// Check if user is already logged in
+  Future<void> _checkIfLoggedIn() async {
+    final isLoggedIn = await TokenManager.instance.isLoggedIn();
+    if (isLoggedIn && mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const DashboardPage()),
+      );
+    }
+  }
+
+  /// Handle login process
+  Future<void> _handleLogin() async {
+    if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
+      _showErrorDialog('Please enter both email and password');
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final result = await LoginAPI.login(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+
+      if (result['success']) {
+        // Login successful, navigate to dashboard
+        if (mounted) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const DashboardPage()),
+          );
+        }
+      } else {
+        // Login failed, show error
+        _showErrorDialog(result['message']);
+      }
+    } catch (e) {
+      _showErrorDialog('An error occurred: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  /// Show error dialog
+  void _showErrorDialog(String message) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Login Error'),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +140,10 @@ class LoginScreen extends StatelessWidget {
                                 'listings through a modern and intuitive '
                                 'admin dashboard.',
                                 textAlign: TextAlign.center,
-                                style: TextStyle(color: Colors.white70, fontSize: 20),
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 20,
+                                ),
                               ),
                             ),
                           ],
@@ -74,6 +168,8 @@ class LoginScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 20),
                             TextField(
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
                               decoration: InputDecoration(
                                 prefixIcon: const Icon(Icons.email_outlined),
                                 hintText: "example@email.com",
@@ -84,12 +180,21 @@ class LoginScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 20),
                             TextField(
-                              obscureText: true,
+                              controller: _passwordController,
+                              obscureText: !_isPasswordVisible,
                               decoration: InputDecoration(
                                 prefixIcon: const Icon(Icons.lock_outline),
                                 suffixIcon: IconButton(
-                                  icon: const Icon(Icons.visibility),
-                                  onPressed: () {},
+                                  icon: Icon(
+                                    _isPasswordVisible
+                                        ? Icons.visibility_off
+                                        : Icons.visibility,
+                                  ),
+                                  onPressed: () {
+                                    setState(() {
+                                      _isPasswordVisible = !_isPasswordVisible;
+                                    });
+                                  },
                                 ),
                                 hintText: "Password",
                                 border: OutlineInputBorder(
@@ -102,20 +207,30 @@ class LoginScreen extends StatelessWidget {
                               width: double.infinity,
                               height: 50,
                               child: ElevatedButton.icon(
-                                onPressed: () {
-                                  // Navigate to the Customize Screen
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(builder: (context) => const DashboardPage()),
-                                  );
-                                },
-                                icon: const Icon(Icons.arrow_forward),
-                                label: const Text("Proceed to my Account",
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),),
+                                onPressed: _isLoading ? null : _handleLogin,
+                                icon: _isLoading
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                                Colors.white,
+                                              ),
+                                        ),
+                                      )
+                                    : const Icon(Icons.arrow_forward),
+                                label: Text(
+                                  _isLoading
+                                      ? "Signing in..."
+                                      : "Proceed to my Account",
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xFF004AAD),
                                   shape: RoundedRectangleBorder(
