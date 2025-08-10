@@ -1,5 +1,7 @@
 import 'package:desktop/customer/customer_detail.dart';
 import 'package:desktop/side_bar/side_bar.dart';
+import 'package:desktop/api/customer/customer_management.dart' as api;
+import 'package:desktop/model/user/user_info.dart';
 import 'package:flutter/material.dart';
 
 class CustomerManagement extends StatefulWidget {
@@ -10,14 +12,59 @@ class CustomerManagement extends StatefulWidget {
 }
 
 class _CustomerManagementState extends State<CustomerManagement> {
-  final List<Map<String, String>> customers = List.generate(10, (index) {
-    return {
-      "name": "Robert Fox",
-      "email": "robert@gmail.com",
-      "phone": "(201) 555-0124",
-      "created": "6 April 2023",
-    };
-  });
+  late api.CustomerManagement customerApi;
+  List<UserInfo> customers = [];
+  List<UserInfo> filteredCustomers = [];
+  bool isLoading = true;
+  String errorMessage = '';
+  final TextEditingController searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    customerApi = api.CustomerManagement();
+    _loadCustomers();
+  }
+
+  Future<void> _loadCustomers() async {
+    try {
+      setState(() {
+        isLoading = true;
+        errorMessage = '';
+      });
+
+      final users = await customerApi.getAllUsers();
+      setState(() {
+        customers = users;
+        filteredCustomers = users;
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        errorMessage = e.toString();
+        isLoading = false;
+      });
+    }
+  }
+
+  void _searchCustomers(String query) {
+    setState(() {
+      if (query.isEmpty) {
+        filteredCustomers = customers;
+      } else {
+        filteredCustomers = customers
+            .where(
+              (user) =>
+                  user.displayName.toLowerCase().contains(
+                    query.toLowerCase(),
+                  ) ||
+                  user.email.toLowerCase().contains(query.toLowerCase()) ||
+                  user.displayPhone.toLowerCase().contains(query.toLowerCase())
+            )
+            .toList();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,21 +88,33 @@ class _CustomerManagementState extends State<CustomerManagement> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      "Customers",
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Row(
+                      children: [
+                        const Text(
+                          "Customers",
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: _loadCustomers,
+                          icon: const Icon(Icons.refresh),
+                          tooltip: 'Refresh',
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 20),
 
                     // Search bar
                     TextField(
+                      controller: searchController,
+                      onChanged: _searchCustomers,
                       decoration: InputDecoration(
                         filled: true,
                         fillColor: Colors.white,
-                        hintText: "Search...",
+                        hintText: "Search customers...",
                         prefixIcon: const Icon(Icons.search),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -72,48 +131,85 @@ class _CustomerManagementState extends State<CustomerManagement> {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: ListView.separated(
-                          itemCount: customers.length,
-                          separatorBuilder: (_, __) => const Divider(height: 1),
-                          itemBuilder: (context, index) {
-                            final customer = customers[index];
-                            return ListTile(
-                              leading: const CircleAvatar(
-                                backgroundColor: Colors.cyan,
-                                child: Icon(Icons.person, color: Colors.white),
-                              ),
-                              title: Text(
-                                customer["name"]!,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
+                        child: isLoading
+                            ? const Center(child: CircularProgressIndicator())
+                            : errorMessage.isNotEmpty
+                            ? Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(
+                                      Icons.error,
+                                      size: 48,
+                                      color: Colors.red,
+                                    ),
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      'Error: $errorMessage',
+                                      style: const TextStyle(color: Colors.red),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 16),
+                                    ElevatedButton(
+                                      onPressed: _loadCustomers,
+                                      child: const Text('Retry'),
+                                    ),
+                                  ],
                                 ),
+                              )
+                            : filteredCustomers.isEmpty
+                            ? const Center(child: Text('No customers found'))
+                            : ListView.separated(
+                                itemCount: filteredCustomers.length,
+                                separatorBuilder: (_, __) =>
+                                    const Divider(height: 1),
+                                itemBuilder: (context, index) {
+                                  final customer = filteredCustomers[index];
+                                  return ListTile(
+                                    leading: CircleAvatar(
+                                      backgroundColor: Colors.cyan,
+                                      child: Text(
+                                        customer.displayName.isNotEmpty
+                                            ? customer.displayName[0]
+                                                  .toUpperCase()
+                                            : 'U',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                    title: Text(
+                                      customer.displayName,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    subtitle: Text(customer.email),
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(customer.formattedPhone),
+                                        const SizedBox(width: 20),
+                                        Text('ID: ${customer.id}'),
+                                        const SizedBox(width: 20),
+                                        IconButton(
+                                          onPressed: () {},
+                                          icon: const Icon(Icons.edit_outlined),
+                                        ),
+                                      ],
+                                    ),
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              const CustomerDetail(),
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
                               ),
-                              subtitle: Text(customer["email"]!),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(customer["phone"]!),
-                                  const SizedBox(width: 20),
-                                  Text(customer["created"]!),
-                                  const SizedBox(width: 20),
-                                  IconButton(
-                                    onPressed: () {},
-                                    icon: const Icon(Icons.edit_outlined),
-                                  ),
-                                ],
-                              ),
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        const CustomerDetail(),
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                        ),
                       ),
                     ),
 
@@ -127,43 +223,12 @@ class _CustomerManagementState extends State<CustomerManagement> {
                           children: [
                             const Text("Showing"),
                             const SizedBox(width: 8),
-                            DropdownButton<int>(
-                              value: 10,
-                              items: [10, 20, 50]
-                                  .map(
-                                    (e) => DropdownMenuItem(
-                                      value: e,
-                                      child: Text("$e"),
-                                    ),
-                                  )
-                                  .toList(),
-                              onChanged: (value) {},
-                            ),
-                            const Text(" of 50"),
+                            Text("${filteredCustomers.length}"),
+                            const Text(" customers"),
                           ],
                         ),
-                        Row(
-                          children: List.generate(5, (index) {
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 2,
-                              ),
-                              child: TextButton(
-                                onPressed: () {},
-                                style: TextButton.styleFrom(
-                                  backgroundColor: index == 0
-                                      ? Colors.blue
-                                      : Colors.transparent,
-                                  foregroundColor: index == 0
-                                      ? Colors.white
-                                      : Colors.black,
-                                  minimumSize: const Size(36, 36),
-                                ),
-                                child: Text("${index + 1}"),
-                              ),
-                            );
-                          }),
-                        ),
+                        if (filteredCustomers.isNotEmpty)
+                          Text("Total: ${customers.length} customers"),
                       ],
                     ),
                   ],
@@ -174,5 +239,11 @@ class _CustomerManagementState extends State<CustomerManagement> {
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
   }
 }
