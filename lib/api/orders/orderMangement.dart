@@ -1,0 +1,103 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:desktop/model/order/recent_order.dart';
+
+class OrderManagement {
+  static const String baseUrl =
+      'https://0c03d0cc7562.ngrok-free.app/api/v1/orders';
+
+  // Get order summary
+  static Future<Map<String, dynamic>> getOrderSummary() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final String? savedToken = prefs.getString('auth_token');
+      final response = await http.get(
+        Uri.parse('$baseUrl/summarize'),
+        headers: {'accept': '*/*', 'Authorization': 'Bearer $savedToken'},
+      );
+
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      } else {
+        throw Exception('Failed to get order summary: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Error getting order summary: $e');
+    }
+  }
+
+  // Get today's orders
+  static Future<Map<String, dynamic>> getTodayOrders() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final String? savedToken = prefs.getString('auth_token');
+      final response = await http.get(
+        Uri.parse('$baseUrl/today'),
+        headers: {'accept': '*/*', 'Authorization': 'Bearer $savedToken'},
+      );
+
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      } else {
+        throw Exception(
+          'Failed to get today\'s orders: ${response.statusCode}',
+        );
+      }
+    } catch (e) {
+      throw Exception('Error getting today\'s orders: $e');
+    }
+  }
+
+  // Get recent orders
+  static Future<List<RecentOrder>> getRecentOrders() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final String? savedToken = prefs.getString('auth_token');
+      final response = await http.get(
+        Uri.parse('$baseUrl/recent'),
+        headers: {'accept': '*/*', 'Authorization': 'Bearer $savedToken'},
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseData = json.decode(response.body);
+        final List<dynamic> ordersData = responseData['data'] ?? [];
+        // print('Recent orders data: $ordersData');
+        return ordersData
+            .map((orderJson) => RecentOrder.fromJson(orderJson))
+            .toList();
+      } else {
+        throw Exception('Failed to get recent orders: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Error getting recent orders: $e');
+    }
+  }
+
+  // Mock method for testing with sample data
+  static Future<List<RecentOrder>> getMockRecentOrders() async {
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    final mockData = [
+      {
+        "orderId": 1,
+        "customerName": "hung.nguyenkhmt22@hcmut.edu.vn",
+        "status": "SHIPPED",
+      },
+      {
+        "orderId": 23,
+        "customerName": "hung.nguyenkhmt22@hcmut.edu.vn",
+        "status": "PENDING",
+      },
+      {
+        "orderId": 24,
+        "customerName": "hung.nguyenkhmt22@hcmut.edu.vn",
+        "status": "PENDING",
+      },
+    ];
+
+    return mockData
+        .map((orderJson) => RecentOrder.fromJson(orderJson))
+        .toList();
+  }
+}

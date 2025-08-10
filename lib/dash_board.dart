@@ -1,4 +1,6 @@
 import 'package:desktop/side_bar/side_bar.dart';
+import 'package:desktop/api/orders/orderMangement.dart';
+import 'package:desktop/model/order/recent_order.dart';
 import 'package:flutter/material.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -9,6 +11,49 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage> {
+  int totalOrders = 0;
+  int todayOrders = 0;
+  List<RecentOrder> recentOrders = [];
+  bool isLoading = true;
+  String errorMessage = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOrderData();
+  }
+
+  Future<void> _loadOrderData() async {
+    try {
+      setState(() {
+        isLoading = true;
+        errorMessage = '';
+      });
+
+      final results = await Future.wait([
+        OrderManagement.getOrderSummary(),
+        OrderManagement.getTodayOrders(),
+        OrderManagement.getRecentOrders(),
+      ]);
+
+      final orderSummary = results[0] as Map<String, dynamic>;
+      final todayOrdersData = results[1] as Map<String, dynamic>;
+      final recentOrdersData = results[2] as List<RecentOrder>;
+
+      setState(() {
+        totalOrders = orderSummary['data'] ?? 0;
+        todayOrders = todayOrdersData['data'] ?? 0;
+        recentOrders = recentOrdersData;
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        errorMessage = 'Failed to load order data: $e';
+        isLoading = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -30,41 +75,80 @@ class _DashboardPageState extends State<DashboardPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      "Dashboard",
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          "Dashboard",
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: _loadOrderData,
+                          icon: const Icon(Icons.refresh),
+                          tooltip: 'Refresh Data',
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 20),
+                    if (errorMessage.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        margin: const EdgeInsets.only(bottom: 20),
+                        decoration: BoxDecoration(
+                          color: Colors.red.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.red),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.error, color: Colors.red),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(errorMessage)),
+                          ],
+                        ),
+                      ),
                     Row(
-                      children: const [
+                      children: [
                         Expanded(
                           child: _SummaryCard(
                             title: "Total Orders",
-                            value: "1",
+                            value: isLoading ? "..." : totalOrders.toString(),
                             percent: "100%",
                             isProfit: false,
+                            isLoading: isLoading,
                           ),
                         ),
-                        SizedBox(width: 20),
+                        const SizedBox(width: 20),
                         Expanded(
                           child: _SummaryCard(
                             title: "Total Profit",
                             value: "\$20",
                             percent: "20%",
                             isProfit: true,
+                            isLoading: false,
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 20),
                     Row(
-                      children: const [
-                        Expanded(child: _TodayOrderCard()),
-                        SizedBox(width: 20),
-                        Expanded(child: _RecentOrdersCard()),
+                      children: [
+                        Expanded(
+                          child: _TodayOrderCard(
+                            todayOrders: todayOrders,
+                            isLoading: isLoading,
+                          ),
+                        ),
+                        const SizedBox(width: 20),
+                        Expanded(
+                          child: _RecentOrdersCard(
+                            orders: recentOrders,
+                            isLoading: isLoading,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -83,12 +167,14 @@ class _SummaryCard extends StatelessWidget {
   final String value;
   final String percent;
   final bool isProfit;
+  final bool isLoading;
 
   const _SummaryCard({
     required this.title,
     required this.value,
     required this.percent,
     required this.isProfit,
+    this.isLoading = false,
   });
 
   @override
@@ -106,10 +192,17 @@ class _SummaryCard extends StatelessWidget {
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            Text(
-              value,
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-            ),
+            isLoading
+                ? const SizedBox(height: 28, child: CircularProgressIndicator(
+                  color: Colors.blue, strokeWidth: 2.0,
+                ))
+                : Text(
+                    value,
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
             const SizedBox(height: 5),
             Row(
               children: [
@@ -128,7 +221,10 @@ class _SummaryCard extends StatelessWidget {
 }
 
 class _TodayOrderCard extends StatelessWidget {
-  const _TodayOrderCard();
+  final int todayOrders;
+  final bool isLoading;
+
+  const _TodayOrderCard({required this.todayOrders, this.isLoading = false});
 
   @override
   Widget build(BuildContext context) {
@@ -145,10 +241,17 @@ class _TodayOrderCard extends StatelessWidget {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            const Text(
-              "1",
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-            ),
+            isLoading
+                ? const SizedBox(height: 28, child: CircularProgressIndicator(
+                  color: Colors.blue, strokeWidth: 2.0,
+                ))
+                : Text(
+                    todayOrders.toString(),
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
             const SizedBox(height: 5),
             Row(
               children: [
@@ -167,14 +270,13 @@ class _TodayOrderCard extends StatelessWidget {
 }
 
 class _RecentOrdersCard extends StatelessWidget {
-  const _RecentOrdersCard();
+  final List<RecentOrder> orders;
+  final bool isLoading;
+
+  const _RecentOrdersCard({required this.orders, this.isLoading = false});
 
   @override
   Widget build(BuildContext context) {
-    final orders = [
-      {"id": "#1", "customer": "Phuc Hung", "status": "Completed"},
-    ];
-
     return Card(
       color: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
@@ -188,39 +290,66 @@ class _RecentOrdersCard extends StatelessWidget {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            DataTable(
-              columns: const [
-                DataColumn(label: Text("ID")),
-                DataColumn(label: Text("CUSTOMER")),
-                DataColumn(label: Text("STATUS")),
-              ],
-              rows: orders.map((order) {
-                return DataRow(
-                  cells: [
-                    DataCell(Text(order["id"]!)),
-                    DataCell(
-                      FittedBox(
-                        fit: BoxFit.contain,
-                        child: Text(order["customer"]!),
-                      ),
+            isLoading
+                ? const Center(child: CircularProgressIndicator(
+                  color: Colors.blue, strokeWidth: 2.0,
+                ))
+                : orders.isEmpty
+                ? const Center(
+                    child: Text(
+                      "No recent orders",
+                      style: TextStyle(color: Colors.grey),
                     ),
-                    DataCell(
-                      Text(
-                        order["status"]!,
-                        style: TextStyle(
-                          color: order["status"] == "Completed"
-                              ? Colors.green
-                              : Colors.orange,
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              }).toList(),
-            ),
+                  )
+                : DataTable(
+                    columns: const [
+                      DataColumn(label: Text("ID")),
+                      DataColumn(label: Text("CUSTOMER")),
+                      DataColumn(label: Text("STATUS")),
+                    ],
+                    rows: orders.map((order) {
+                      return DataRow(
+                        cells: [
+                          DataCell(Text(order.orderIdDisplay)),
+                          DataCell(
+                            FittedBox(
+                              fit: BoxFit.contain,
+                              child: Text(
+                                order.customerEmail.split(
+                                  '@',
+                                )[0], // Show only username part
+                              ),
+                            ),
+                          ),
+                          DataCell(
+                            Text(
+                              order.statusDisplayName,
+                              style: TextStyle(
+                                color: _getStatusColor(order.status),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    }).toList(),
+                  ),
           ],
         ),
       ),
     );
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status.toUpperCase()) {
+      case 'SHIPPED':
+      case 'DELIVERED':
+        return Colors.green;
+      case 'PENDING':
+        return Colors.orange;
+      case 'CANCELLED':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
   }
 }
