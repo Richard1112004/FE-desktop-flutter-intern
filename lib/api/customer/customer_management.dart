@@ -4,10 +4,12 @@ import 'package:desktop/model/order/order_info.dart';
 import 'package:desktop/model/products/product.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../../model/user/user_info.dart';
 
 class CustomerManagement {
-  static const String baseUrl = 'https://eed0dc378a15.ngrok-free.app/api/v1';
+  static String get baseUrl =>
+      dotenv.env['BASE_URL'] ?? 'https://eed0dc378a15.ngrok-free.app/api/v1';
   static const String usersEndpoint = '/user/all';
   static const String userByIdEndpoint = '/user';
   static const String ordersEndpoint = '/orders/all';
@@ -150,6 +152,7 @@ class CustomerManagement {
 
         if (jsonData['status'] == 200 && jsonData['data'] != null) {
           final List<dynamic> productsData = jsonData['data'];
+          print('productsData: $productsData');
           return productsData
               .map((productData) => Product.fromJson(productData))
               .toList();
