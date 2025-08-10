@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:desktop/model/order/recent_order.dart';
+import 'package:desktop/model/order/order_info.dart';
 
 class OrderManagement {
   static const String baseUrl =
@@ -74,30 +75,88 @@ class OrderManagement {
     }
   }
 
-  // Mock method for testing with sample data
-  static Future<List<RecentOrder>> getMockRecentOrders() async {
-    await Future.delayed(const Duration(milliseconds: 500));
+  // Get all order details
+  static Future<List<OrderInfo>> getAllOrderDetails() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final String? savedToken = prefs.getString('auth_token');
+      final response = await http.get(
+        Uri.parse('$baseUrl/all-details'),
+        headers: {'accept': '*/*', 'Authorization': 'Bearer $savedToken'},
+      );
 
-    final mockData = [
-      {
-        "orderId": 1,
-        "customerName": "hung.nguyenkhmt22@hcmut.edu.vn",
-        "status": "SHIPPED",
-      },
-      {
-        "orderId": 23,
-        "customerName": "hung.nguyenkhmt22@hcmut.edu.vn",
-        "status": "PENDING",
-      },
-      {
-        "orderId": 24,
-        "customerName": "hung.nguyenkhmt22@hcmut.edu.vn",
-        "status": "PENDING",
-      },
-    ];
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseData = json.decode(response.body);
+        final List<dynamic> ordersData = responseData['data'] ?? [];
 
-    return mockData
-        .map((orderJson) => RecentOrder.fromJson(orderJson))
-        .toList();
+        return ordersData
+            .map((orderJson) => OrderInfo.fromJson(orderJson))
+            .toList();
+      } else {
+        throw Exception(
+          'Failed to get all order details: ${response.statusCode}',
+        );
+      }
+    } catch (e) {
+      throw Exception('Error getting all order details: $e');
+    }
   }
+
+  // Update order status
+  static Future<Map<String, dynamic>> updateOrderStatus(
+    int orderId,
+    String status,
+  ) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final String? savedToken = prefs.getString('auth_token');
+      final response = await http.put(
+        Uri.parse('$baseUrl/$orderId/status?status=$status'),
+        headers: {'accept': '*/*', 'Authorization': 'Bearer $savedToken'},
+      );
+
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      } else {
+        throw Exception(
+          'Failed to update order status: ${response.statusCode}',
+        );
+      }
+    } catch (e) {
+      throw Exception('Error updating order status: $e');
+    }
+  }
+
+  // Mock method for testing with sample data
+  // static Future<List<RecentOrder>> getMockRecentOrders() async {
+  //   await Future.delayed(const Duration(milliseconds: 500));
+
+  //   final mockData = [
+  //     {
+  //       "orderId": 1,
+  //       "customerName": "hung.nguyenkhmt22@hcmut.edu.vn",
+  //       "status": "SHIPPED",
+  //     },
+  //     {
+  //       "orderId": 23,
+  //       "customerName": "hung.nguyenkhmt22@hcmut.edu.vn",
+  //       "status": "PENDING",
+  //     },
+  //     {
+  //       "orderId": 24,
+  //       "customerName": "hung.nguyenkhmt22@hcmut.edu.vn",
+  //       "status": "PENDING",
+  //     },
+  //   ];
+
+  //   return mockData
+  //       .map((orderJson) => RecentOrder.fromJson(orderJson))
+  //       .toList();
+  // }
+
+  // Mock method for testing with detailed order data
+  // static Future<List<OrderInfo>> getMockAllOrders() async {
+  //   await Future.delayed(const Duration(milliseconds: 500));
+  //   return OrderInfo.getMockOrders();
+  // }
 }
