@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:desktop/model/user/user_full_info.dart';
 import 'package:desktop/model/order/order_info.dart';
 import 'package:desktop/model/products/product.dart';
+import 'package:desktop/model/payment/payment.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -14,6 +15,7 @@ class CustomerManagement {
   static const String userByIdEndpoint = '/user';
   static const String ordersEndpoint = '/orders/all';
   static const String orderProductsEndpoint = '/orders/products';
+  static const String paymentEndpoint = '/payment';
 
   Future<List<UserInfo>> getAllUsers() async {
     try {
@@ -166,6 +168,43 @@ class CustomerManagement {
       }
     } catch (e) {
       throw Exception('Error fetching order products: $e');
+    }
+  }
+
+  Future<List<Payment>> getPaymentsByInstallmentPlanId(
+    int installmentPlanId,
+  ) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final String? savedToken = prefs.getString('auth_token');
+      print('Getting payments for installment plan: $installmentPlanId');
+
+      final response = await http.get(
+        Uri.parse('$baseUrl$paymentEndpoint/$installmentPlanId'),
+        headers: {'accept': '*/*', 'Authorization': 'Bearer $savedToken'},
+      );
+      print('Payments response status: ${response.statusCode}');
+      print('Payments response body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final jsonData = json.decode(response.body);
+
+        if (jsonData['status'] == 200 && jsonData['data'] != null) {
+          final List<dynamic> paymentsData = jsonData['data'];
+          print('Processing ${paymentsData.length} payments');
+          return paymentsData.map((paymentData) {
+            print('Payment data: $paymentData');
+            return Payment.fromJson(paymentData);
+          }).toList();
+        } else {
+          throw Exception('API returned error: ${jsonData['message']}');
+        }
+      } else {
+        throw Exception('Failed to load payments: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error in getPaymentsByInstallmentPlanId: $e');
+      throw Exception('Error fetching payments: $e');
     }
   }
 }

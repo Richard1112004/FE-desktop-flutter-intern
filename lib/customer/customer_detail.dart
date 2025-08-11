@@ -3,6 +3,7 @@ import 'package:desktop/api/customer/customer_management.dart';
 import 'package:desktop/model/user/user_full_info.dart';
 import 'package:desktop/model/order/order_info.dart';
 import 'package:desktop/model/products/product.dart';
+import 'package:desktop/model/payment/payment.dart';
 import 'package:flutter/material.dart';
 
 class CustomerDetail extends StatefulWidget {
@@ -22,6 +23,7 @@ class _CustomerDetailState extends State<CustomerDetail>
   UserFullInfo? userInfo;
   List<OrderInfo> orders = [];
   Map<int, List<Product>> orderProducts = {};
+  Map<int, List<Payment>> productPayments = {};
   bool isLoading = true;
   String errorMessage = '';
 
@@ -86,6 +88,41 @@ class _CustomerDetailState extends State<CustomerDetail>
         errorMessage = e.toString();
         isLoading = false;
       });
+    }
+  }
+
+  Future<void> _loadPaymentsForProduct(int installmentPlanId) async {
+    if (productPayments.containsKey(installmentPlanId)) {
+      return; // Already loaded
+    }
+
+    try {
+      final payments = await customerApi.getPaymentsByInstallmentPlanId(
+        installmentPlanId,
+      );
+      setState(() {
+        productPayments[installmentPlanId] = payments;
+      });
+    } catch (e) {
+      print(
+        'Error loading payments for installment plan $installmentPlanId: $e',
+      );
+      setState(() {
+        productPayments[installmentPlanId] = [];
+      });
+    }
+  }
+
+  Color getPaymentStatusColor(String status) {
+    switch (status.toUpperCase()) {
+      case "PAID":
+        return Colors.green;
+      case "PENDING":
+        return Colors.orange;
+      case "OVERDUE":
+        return Colors.red;
+      default:
+        return Colors.grey;
     }
   }
 
@@ -410,7 +447,12 @@ class _CustomerDetailState extends State<CustomerDetail>
                                             children: [
                                               Container(
                                                 decoration: BoxDecoration(
-                                                  color: const Color.fromARGB(255, 253, 252, 252),
+                                                  color: const Color.fromARGB(
+                                                    255,
+                                                    253,
+                                                    252,
+                                                    252,
+                                                  ),
                                                   borderRadius:
                                                       BorderRadius.circular(8),
                                                 ),
@@ -458,12 +500,22 @@ class _CustomerDetailState extends State<CustomerDetail>
                                                     ),
                                                     const Divider(),
                                                     ...products.map((product) {
-                                                      return Padding(
-                                                        padding:
-                                                            const EdgeInsets.symmetric(
-                                                              vertical: 8,
-                                                            ),
-                                                        child: Row(
+                                                      // Use product.id as installmentPlanId for demo
+                                                      final installmentPlanId =
+                                                          product.installmentPlanId;
+                                                      final payments =
+                                                          productPayments[installmentPlanId] ??
+                                                          [];
+
+                                                      return ExpansionTile(
+                                                        onExpansionChanged: (expanded) {
+                                                          if (expanded) {
+                                                            _loadPaymentsForProduct(
+                                                              installmentPlanId,
+                                                            );
+                                                          }
+                                                        },
+                                                        title: Row(
                                                           children: [
                                                             Expanded(
                                                               child: Text(
@@ -494,6 +546,186 @@ class _CustomerDetailState extends State<CustomerDetail>
                                                             ),
                                                           ],
                                                         ),
+                                                        children: [
+                                                          Container(
+                                                            margin:
+                                                                const EdgeInsets.all(
+                                                                  8,
+                                                                ),
+                                                            padding:
+                                                                const EdgeInsets.all(
+                                                                  12,
+                                                                ),
+                                                            decoration: BoxDecoration(
+                                                              color: Colors
+                                                                  .grey[50],
+                                                              borderRadius:
+                                                                  BorderRadius.circular(
+                                                                    8,
+                                                                  ),
+                                                              border: Border.all(
+                                                                color: Colors
+                                                                    .grey[300]!,
+                                                              ),
+                                                            ),
+                                                            child: Column(
+                                                              crossAxisAlignment:
+                                                                  CrossAxisAlignment
+                                                                      .start,
+                                                              children: [
+                                                                Text(
+                                                                  'Payment History (${payments.length})',
+                                                                  style: const TextStyle(
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .bold,
+                                                                    fontSize:
+                                                                        14,
+                                                                  ),
+                                                                ),
+                                                                const SizedBox(
+                                                                  height: 8,
+                                                                ),
+                                                                if (payments
+                                                                    .isNotEmpty) ...[
+                                                                  Row(
+                                                                    children: const [
+                                                                      Expanded(
+                                                                        child: Text(
+                                                                          'Payment ID',
+                                                                          style: TextStyle(
+                                                                            fontWeight:
+                                                                                FontWeight.bold,
+                                                                            fontSize:
+                                                                                12,
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                      Expanded(
+                                                                        child: Text(
+                                                                          'Amount',
+                                                                          style: TextStyle(
+                                                                            fontWeight:
+                                                                                FontWeight.bold,
+                                                                            fontSize:
+                                                                                12,
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                      Expanded(
+                                                                        child: Text(
+                                                                          'Due Date',
+                                                                          style: TextStyle(
+                                                                            fontWeight:
+                                                                                FontWeight.bold,
+                                                                            fontSize:
+                                                                                12,
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                      Expanded(
+                                                                        child: Text(
+                                                                          'Paid Date',
+                                                                          style: TextStyle(
+                                                                            fontWeight:
+                                                                                FontWeight.bold,
+                                                                            fontSize:
+                                                                                12,
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                      Expanded(
+                                                                        child: Text(
+                                                                          'Status',
+                                                                          style: TextStyle(
+                                                                            fontWeight:
+                                                                                FontWeight.bold,
+                                                                            fontSize:
+                                                                                12,
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                  const Divider(),
+                                                                  ...payments
+                                                                      .map(
+                                                                        (
+                                                                          payment,
+                                                                        ) => Padding(
+                                                                          padding: const EdgeInsets.symmetric(
+                                                                            vertical:
+                                                                                4,
+                                                                          ),
+                                                                          child: Row(
+                                                                            children: [
+                                                                              Expanded(
+                                                                                child: Text(
+                                                                                  '#${payment.id}',
+                                                                                  style: const TextStyle(
+                                                                                    fontSize: 12,
+                                                                                  ),
+                                                                                ),
+                                                                              ),
+                                                                              Expanded(
+                                                                                child: Text(
+                                                                                  '\$${payment.amount.toStringAsFixed(2)}',
+                                                                                  style: const TextStyle(
+                                                                                    fontSize: 12,
+                                                                                  ),
+                                                                                ),
+                                                                              ),
+                                                                              Expanded(
+                                                                                child: Text(
+                                                                                  payment.dueDate,
+                                                                                  style: const TextStyle(
+                                                                                    fontSize: 12,
+                                                                                  ),
+                                                                                ),
+                                                                              ),
+                                                                              Expanded(
+                                                                                child: Text(
+                                                                                  payment.paidDate ??
+                                                                                      'N/A',
+                                                                                  style: const TextStyle(
+                                                                                    fontSize: 12,
+                                                                                  ),
+                                                                                ),
+                                                                              ),
+                                                                              Expanded(
+                                                                                child: Text(
+                                                                                  payment.status,
+                                                                                  style: TextStyle(
+                                                                                    fontSize: 12,
+                                                                                    color: getPaymentStatusColor(
+                                                                                      payment.status,
+                                                                                    ),
+                                                                                    fontWeight: FontWeight.bold,
+                                                                                  ),
+                                                                                ),
+                                                                              ),
+                                                                            ],
+                                                                          ),
+                                                                        ),
+                                                                      )
+                                                                      .toList(),
+                                                                ] else
+                                                                  const Text(
+                                                                    'No payments found for this product',
+                                                                    style: TextStyle(
+                                                                      fontStyle:
+                                                                          FontStyle
+                                                                              .italic,
+                                                                      color: Colors
+                                                                          .grey,
+                                                                      fontSize:
+                                                                          12,
+                                                                    ),
+                                                                  ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                        ],
                                                       );
                                                     }).toList(),
                                                   ],

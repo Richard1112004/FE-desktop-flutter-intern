@@ -4,6 +4,7 @@ class Product {
   final double price;
   final int quality;
   final String images;
+  final int installmentPlanId;
 
   Product({
     required this.name,
@@ -11,6 +12,7 @@ class Product {
     required this.price,
     required this.quality,
     required this.images,
+    required this.installmentPlanId,
   });
 
   factory Product.fromJson(Map<String, dynamic> json) {
@@ -20,6 +22,7 @@ class Product {
       price: (json['price'] ?? 0).toDouble(),
       quality: json['quality'] ?? 0,
       images: json['images'] ?? '',
+      installmentPlanId: json['installmentId'] ?? 0,
     );
   }
 
@@ -30,6 +33,7 @@ class Product {
       'price': price,
       'quality': quality,
       'images': images,
+      'installmentPlanId': installmentPlanId,
     };
   }
 

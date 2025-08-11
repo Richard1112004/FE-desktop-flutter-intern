@@ -4,10 +4,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:desktop/model/order/recent_order.dart';
 import 'package:desktop/model/order/order_info.dart';
 import 'package:desktop/model/order/customer_by_order_id.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class OrderManagement {
-  static const String baseUrl =
-      'https://eed0dc378a15.ngrok-free.app/api/v1/orders';
+  static String get baseUrl =>
+      dotenv.env['BASE_URL'] ?? 'https://eed0dc378a15.ngrok-free.app/api/v1';
+  static const String ordersEndpoint = '/orders';
 
   // Get order summary
   static Future<Map<String, dynamic>> getOrderSummary() async {
@@ -15,7 +17,7 @@ class OrderManagement {
       final prefs = await SharedPreferences.getInstance();
       final String? savedToken = prefs.getString('auth_token');
       final response = await http.get(
-        Uri.parse('$baseUrl/summarize'),
+        Uri.parse('$baseUrl$ordersEndpoint/summarize'),
         headers: {'accept': '*/*', 'Authorization': 'Bearer $savedToken'},
       );
 
@@ -35,7 +37,7 @@ class OrderManagement {
       final prefs = await SharedPreferences.getInstance();
       final String? savedToken = prefs.getString('auth_token');
       final response = await http.get(
-        Uri.parse('$baseUrl/today'),
+        Uri.parse('$baseUrl$ordersEndpoint/today'),
         headers: {'accept': '*/*', 'Authorization': 'Bearer $savedToken'},
       );
 
@@ -57,7 +59,7 @@ class OrderManagement {
       final prefs = await SharedPreferences.getInstance();
       final String? savedToken = prefs.getString('auth_token');
       final response = await http.get(
-        Uri.parse('$baseUrl/recent'),
+        Uri.parse('$baseUrl$ordersEndpoint/recent'),
         headers: {'accept': '*/*', 'Authorization': 'Bearer $savedToken'},
       );
 
@@ -82,7 +84,7 @@ class OrderManagement {
       final prefs = await SharedPreferences.getInstance();
       final String? savedToken = prefs.getString('auth_token');
       final response = await http.get(
-        Uri.parse('$baseUrl/all-details'),
+        Uri.parse('$baseUrl$ordersEndpoint/all-details'),
         headers: {'accept': '*/*', 'Authorization': 'Bearer $savedToken'},
       );
 
@@ -112,7 +114,7 @@ class OrderManagement {
       final prefs = await SharedPreferences.getInstance();
       final String? savedToken = prefs.getString('auth_token');
       final response = await http.put(
-        Uri.parse('$baseUrl/$orderId/status?status=$status'),
+        Uri.parse('$baseUrl$ordersEndpoint/$orderId/status?status=$status'),
         headers: {'accept': '*/*', 'Authorization': 'Bearer $savedToken'},
       );
 
@@ -134,7 +136,7 @@ class OrderManagement {
       final prefs = await SharedPreferences.getInstance();
       final String? savedToken = prefs.getString('auth_token');
       final response = await http.get(
-        Uri.parse('$baseUrl/order-details/$orderId'),
+        Uri.parse('$baseUrl$ordersEndpoint/order-details/$orderId'),
         headers: {'accept': '*/*', 'Authorization': 'Bearer $savedToken'},
       );
 
