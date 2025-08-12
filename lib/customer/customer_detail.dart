@@ -44,6 +44,8 @@ class _CustomerDetailState extends State<CustomerDetail>
       setState(() {
         isLoading = true;
         errorMessage = '';
+        // Clear cached payments when refreshing
+        productPayments.clear();
       });
 
       print('Starting to load user data...');
@@ -92,10 +94,7 @@ class _CustomerDetailState extends State<CustomerDetail>
   }
 
   Future<void> _loadPaymentsForProduct(int installmentPlanId) async {
-    if (productPayments.containsKey(installmentPlanId)) {
-      return; // Already loaded
-    }
-
+    // Remove the cache check to always reload payments when expanded
     try {
       final payments = await customerApi.getPaymentsByInstallmentPlanId(
         installmentPlanId,
@@ -502,7 +501,8 @@ class _CustomerDetailState extends State<CustomerDetail>
                                                     ...products.map((product) {
                                                       // Use product.id as installmentPlanId for demo
                                                       final installmentPlanId =
-                                                          product.installmentPlanId;
+                                                          product
+                                                              .installmentPlanId;
                                                       final payments =
                                                           productPayments[installmentPlanId] ??
                                                           [];

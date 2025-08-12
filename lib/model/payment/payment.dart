@@ -36,4 +36,15 @@ class Payment {
       'status': status,
     };
   }
+
+  @override
+  String toString() {
+    return 'Payment{id: $id, installmentPlanId: $installmentPlanId, amount: $amount, dueDate: $dueDate, paidDate: $paidDate, status: $status}';
+  }
+
+  String get formattedAmount => '\$${amount.toStringAsFixed(2)}';
+
+  bool get isPaid => status.toUpperCase() == 'PAID';
+  bool get isPending => status.toUpperCase() == 'PENDING';
+  bool get isOverdue => status.toUpperCase() == 'OVERDUE';
 }

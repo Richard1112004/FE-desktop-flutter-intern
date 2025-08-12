@@ -21,7 +21,7 @@ class OrderInfo {
       ),
       total: (json['total'] ?? 0).toDouble(),
       status: json['status'] ?? '',
-      email: json['user']?['email'] ?? '', // Email is nested in user object
+      email: json['email'] ?? '', // Email is nested in user object
     );
   }
 
@@ -119,5 +119,10 @@ class OrderInfo {
     ];
 
     return mockData.map((orderJson) => OrderInfo.fromJson(orderJson)).toList();
+  }
+
+  @override
+  String toString() {
+    return 'OrderInfo{orderId: $orderId, createdAt: $createdAt, total: $total, status: $status, email: $email}';
   }
 }
